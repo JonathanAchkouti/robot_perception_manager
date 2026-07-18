@@ -11,6 +11,7 @@ find_package(tf2_ros REQUIRED)
 find_package(tf2 REQUIRED)
 find_package(geometry_msgs REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rclcpp_action REQUIRED)
 find_package(builtin_interfaces REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
 
@@ -45,6 +46,7 @@ add_executable(perception_manager
 
 ament_target_dependencies(perception_manager
   rclcpp
+  rclcpp_action
 )
 
 rosidl_get_typesupport_target(cpp_typesupport_target

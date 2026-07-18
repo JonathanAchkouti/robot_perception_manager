@@ -26,12 +26,14 @@ def generate_launch_description():
         parameters=[parameter_file],
     )
 
-    # Start the broadcaster that publishes the camera's fixed transform
+    # Start the broadcaster that publishes the camera's fixed transform,
+    # also loading its extrinsic parameters from the same YAML file
     camera_tf_broadcaster_node = Node(
         package="robot_perception_manager",
         executable="camera_tf_broadcaster",
         name="camera_tf_broadcaster",
         output="screen",
+        parameters=[parameter_file],
     )
 
     return LaunchDescription([

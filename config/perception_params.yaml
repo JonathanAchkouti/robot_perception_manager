@@ -1,3 +1,12 @@
 perception_manager:
   ros__parameters:
     confidence_threshold: 0.5
+
+camera_tf_broadcaster:
+  ros__parameters:
+    tx: 0.2
+    ty: 0.0
+    tz: 0.5
+    roll: 0.0
+    pitch: 0.0
+    yaw: 0.0

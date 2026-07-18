@@ -11,6 +11,14 @@ public:
   CameraTfBroadcaster()
   : Node("camera_tf_broadcaster")
   {
+    // Load the six extrinsic parameters from YAML (with sane defaults)
+    tx_ = this->declare_parameter<double>("tx", 0.0);
+    ty_ = this->declare_parameter<double>("ty", 0.0);
+    tz_ = this->declare_parameter<double>("tz", 0.0);
+    roll_ = this->declare_parameter<double>("roll", 0.0);
+    pitch_ = this->declare_parameter<double>("pitch", 0.0);
+    yaw_ = this->declare_parameter<double>("yaw", 0.0);
+
     // Create the broadcaster that publishes transforms which do not change over time
     static_broadcaster_ =
       std::make_shared<tf2_ros::StaticTransformBroadcaster>(this);
@@ -19,7 +27,9 @@ public:
 
     RCLCPP_INFO(
       this->get_logger(),
-      "Published static transform from base_link to camera_link");
+      "Published static transform base_link -> camera_optical_frame "
+      "(tx=%.3f ty=%.3f tz=%.3f roll=%.3f pitch=%.3f yaw=%.3f)",
+      tx_, ty_, tz_, roll_, pitch_, yaw_);
   }
 
 private:
@@ -30,16 +40,16 @@ private:
     // Identify the parent and child coordinate frames
     transform.header.stamp = this->get_clock()->now();
     transform.header.frame_id = "base_link";
-    transform.child_frame_id = "camera_link";
+    transform.child_frame_id = "camera_optical_frame";
 
-    // Position the camera 20 cm forward and 50 cm above the robot base
-    transform.transform.translation.x = 0.2;
-    transform.transform.translation.y = 0.0;
-    transform.transform.translation.z = 0.5;
+    // Position of the camera relative to the base, from YAML
+    transform.transform.translation.x = tx_;
+    transform.transform.translation.y = ty_;
+    transform.transform.translation.z = tz_;
 
-    // Keep the camera aligned with the base frame
+    // Orientation of the camera relative to the base, from YAML
     tf2::Quaternion quaternion;
-    quaternion.setRPY(0.0, 0.0, 0.0);
+    quaternion.setRPY(roll_, pitch_, yaw_);
 
     transform.transform.rotation.x = quaternion.x();
     transform.transform.rotation.y = quaternion.y();
@@ -49,6 +59,13 @@ private:
     // Static transforms only need to be sent once
     static_broadcaster_->sendTransform(transform);
   }
+
+  double tx_;
+  double ty_;
+  double tz_;
+  double roll_;
+  double pitch_;
+  double yaw_;
 
   std::shared_ptr<tf2_ros::StaticTransformBroadcaster>
     static_broadcaster_;
