@@ -7,6 +7,9 @@ endif()
 
 # find dependencies
 find_package(ament_cmake REQUIRED)
+find_package(tf2_ros REQUIRED)
+find_package(tf2 REQUIRED)
+find_package(geometry_msgs REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(builtin_interfaces REQUIRED)
 find_package(rosidl_default_generators REQUIRED)
@@ -55,6 +58,23 @@ target_link_libraries(perception_manager
 
 install(TARGETS
   perception_manager
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+
+add_executable(camera_tf_broadcaster
+  src/camera_tf_broadcaster.cpp
+)
+
+ament_target_dependencies(camera_tf_broadcaster
+  rclcpp
+  geometry_msgs
+  tf2
+  tf2_ros
+)
+
+install(TARGETS
+  camera_tf_broadcaster
   DESTINATION lib/${PROJECT_NAME}
 )
 
